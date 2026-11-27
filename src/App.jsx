@@ -469,82 +469,38 @@ const generateDemoReport = ({ deviceName, brand, model, age, problemText, errorC
   };
 };
 
+
 const runDiagnosticAI = async (payloadData) => {
-  const apiKey = ""; // Injected at runtime when configured
-  if (!apiKey) {
-    return generateDemoReport(payloadData);
-  }
+  const API_URL = "http://localhost:3000/api/diagnose";
 
-  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-  const isBn = payloadData.lang === 'bn';
-
-  const systemInstruction = `You are FixMate AI, a safety-first universal device troubleshooting assistant.
-- Respond in ${isBn ? 'Bengali (বাংলা)' : 'English'}.
-- Return ONLY valid JSON matching this exact structure:
-{
-  "problemSummary": "string",
-  "observations": ["string"],
-  "possibleFaults": [
-    {
-      "name": "string",
-      "uncertainty": "High possibility" | "Medium possibility" | "Low possibility" | "Insufficient information",
-      "whyPossible": "string",
-      "supportingSymptoms": ["string"],
-      "missingEvidence": ["string"]
-    }
-  ],
-  "safeChecks": ["string"],
-  "technicalDetails": { "toolsAndParts": ["string"] },
-  "nextAction": { "type": "safe_check" | "technician_required" | "stop_using", "label": "string", "guidance": "string" },
-  "safetyWarnings": ["string"]
-}
-- NEVER claim certainty without evidence. NEVER output fabricated accuracy percentages.
-- If an image is provided, analyze ONLY clearly visible external details (burn marks, corrosion, broken connectors, displayed codes). Never claim to see hidden internal faults.
-- NEVER advise unqualified users to touch live wires, open microwave HV circuits, handle refrigerants, or bypass safety switches.`;
-
-  const userPrompt = `Device: ${payloadData.brand ? payloadData.brand + ' ' : ''}${payloadData.deviceName}
-Model: ${payloadData.model || 'Not provided'}
-Age: ${payloadData.age || 'Not provided'}
-Problem Description: ${payloadData.problemText}
-Error Code: ${payloadData.errorCode || 'None'}
-Additional Observations: ${payloadData.notes || 'None'}
-Follow-up Answers: ${JSON.stringify(payloadData.answers || {})}`;
-
-  const parts = [{ text: userPrompt }];
-  if (payloadData.image?.base64 && payloadData.image?.mimeType) {
-    parts.push({
-      inlineData: {
-        mimeType: payloadData.image.mimeType,
-        data: payloadData.image.base64
-      }
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payloadData)
     });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Diagnosis request failed."
+      );
+    }
+
+    if (!result.report || !validateReportPayload(result.report)) {
+      throw new Error("Invalid diagnosis report received.");
+    }
+
+    return result.report;
+
+  } catch (error) {
+    console.error("FixMate AI Diagnosis Error:", error);
+
+    throw error;
   }
-
-  const response = await fetchWithBackoff(apiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts }],
-      systemInstruction: { parts: [{ text: systemInstruction }] },
-      generationConfig: { responseMimeType: 'application/json' }
-    })
-  });
-
-  const text = response?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error('Empty response from AI service');
-  const parsed = JSON.parse(text);
-  if (!validateReportPayload(parsed)) throw new Error('Invalid AI report structure');
-
-  return {
-    ...parsed,
-    id: `rep-${Date.now()}`,
-    date: new Date().toISOString().split('T')[0],
-    isDemo: false,
-    device: `${payloadData.brand ? payloadData.brand + ' ' : ''}${payloadData.deviceName}`,
-    brand: payloadData.brand || 'Unspecified',
-    model: payloadData.model || 'Unspecified',
-    imagePreview: payloadData.image?.preview || null
-  };
 };
 
 // ============================================================================
