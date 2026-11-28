@@ -471,7 +471,7 @@ const generateDemoReport = ({ deviceName, brand, model, age, problemText, errorC
 
 
 const runDiagnosticAI = async (payloadData) => {
-  const API_URL = "http://localhost:3000/api/diagnose";
+  const API_URL = "https://fixmate-ai-6tqr.onrender.com/api/diagnose";
 
   try {
     const response = await fetch(API_URL, {
