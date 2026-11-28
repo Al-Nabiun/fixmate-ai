@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+﻿import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Wrench, Cpu, ShieldAlert, Search, Upload, CheckCircle2, AlertTriangle,
   Zap, Tv, Wind, Flame, Battery, Laptop, Smartphone, Fan, Droplets,
@@ -25,6 +25,7 @@ const TRANSLATIONS = {
     navErrorCode: "Error Codes",
     navHistory: "History",
     navAbout: "About",
+    navTechnicians: "Find Technicians",
     getStarted: "Get Started",
     heroHeadline: "Your Device Deserves a Second Chance.",
     heroSupport: "Find out what's wrong with your device. Get AI-powered troubleshooting guidance and discover the next step.",
@@ -47,6 +48,7 @@ const TRANSLATIONS = {
     navErrorCode: "এরর কোড",
     navHistory: "হিস্ট্রি",
     navAbout: "সম্পর্কে",
+    navTechnicians: "টেকনিশিয়ান খুঁজুন",
     getStarted: "শুরু করুন",
     heroHeadline: "আপনার ডিভাইসটি একটি দ্বিতীয় সুযোগ পাওয়ার যোগ্য।",
     heroSupport: "আপনার ডিভাইসে কী সমস্যা হয়েছে তা জানুন। এআই-চালিত ট্রাবলশুটিং নির্দেশনা পান এবং নিরাপদ পরবর্তী পদক্ষেপ খুঁজুন।",
@@ -59,35 +61,33 @@ const TRANSLATIONS = {
     teamCredit: "Developed by Team ELITE"
   }
 };
-
-// ============================================================================
 // 2. DEVICE CATEGORIES, SYMPTOM PRESETS, ERROR CODES & REPAIR GUIDES
 // ============================================================================
 
 const QUICK_DEVICES = [
-  { id: 'tv', name: 'Television', bn: 'টেলিভিশন', icon: Tv, brands: ['Samsung', 'LG', 'Sony', 'Walton', 'TCL', 'Hisense', 'Xiaomi', 'Other'] },
-  { id: 'fridge', name: 'Refrigerator', bn: 'রেফ্রিজারেটর (ফ্রিজ)', icon: Wind, brands: ['Samsung', 'LG', 'Walton', 'Singer', 'Whirlpool', 'Hitachi', 'Sharp', 'Other'] },
-  { id: 'ac', name: 'Air Conditioner', bn: 'এয়ার কন্ডিশনার (এসি)', icon: Wind, brands: ['Daikin', 'Gree', 'LG', 'Samsung', 'General', 'Carrier', 'Midea', 'Walton', 'Other'] },
-  { id: 'washing', name: 'Washing Machine', bn: 'ওয়াশিং মেশিন', icon: RefreshCw, brands: ['Samsung', 'LG', 'Whirlpool', 'Bosch', 'Haier', 'Walton', 'Sharp', 'Other'] },
-  { id: 'laptop', name: 'Laptop / Computer', bn: 'ল্যাপটপ / কম্পিউটার', icon: Laptop, brands: ['Dell', 'HP', 'Lenovo', 'Apple', 'Asus', 'Acer', 'MSI', 'Custom PC', 'Other'] },
-  { id: 'mobile', name: 'Mobile Phone', bn: 'মোবাইল ফোন', icon: Smartphone, brands: ['Samsung', 'Apple iPhone', 'Xiaomi', 'Realme', 'Oppo', 'Vivo', 'Google Pixel', 'Other'] },
-  { id: 'fan', name: 'Fan', bn: 'ফ্যান', icon: Fan, brands: ['BRB', 'Walton', 'Click', 'Super Star', 'Havells', 'Orient', 'Panasonic', 'Other'] },
-  { id: 'pump', name: 'Water Pump', bn: 'ওয়াটার পাম্প', icon: Droplets, brands: ['Pedrollo', 'Gazi', 'RFL', 'Crompton', 'KSB', 'Marquis', 'Other'] },
-  { id: 'microwave', name: 'Microwave / Oven', bn: 'মাইক্রোওয়েভ / ওভেন', icon: Flame, brands: ['Samsung', 'LG', 'Panasonic', 'Sharp', 'Miyako', 'Walton', 'Philips', 'Other'] },
-  { id: 'ups', name: 'UPS / Inverter', bn: 'ইউপিএস / ইনভার্টার', icon: Battery, brands: ['APC', 'Rahimafrooz', 'Luminous', 'Microtek', 'Walton', 'Prolink', 'Other'] },
-  { id: 'other', name: 'Other Devices', bn: 'অন্যান্য ডিভাইস', icon: Cpu, brands: ['Custom / Unlisted'] }
+  { id: 'tv', name: 'Television', bn: 'à¦Ÿà§‡à¦²à¦¿à¦­à¦¿à¦¶à¦¨', icon: Tv, brands: ['Samsung', 'LG', 'Sony', 'Walton', 'TCL', 'Hisense', 'Xiaomi', 'Other'] },
+  { id: 'fridge', name: 'Refrigerator', bn: 'à¦°à§‡à¦«à§à¦°à¦¿à¦œà¦¾à¦°à§‡à¦Ÿà¦° (à¦«à§à¦°à¦¿à¦œ)', icon: Wind, brands: ['Samsung', 'LG', 'Walton', 'Singer', 'Whirlpool', 'Hitachi', 'Sharp', 'Other'] },
+  { id: 'ac', name: 'Air Conditioner', bn: 'à¦à¦¯à¦¼à¦¾à¦° à¦•à¦¨à§à¦¡à¦¿à¦¶à¦¨à¦¾à¦° (à¦à¦¸à¦¿)', icon: Wind, brands: ['Daikin', 'Gree', 'LG', 'Samsung', 'General', 'Carrier', 'Midea', 'Walton', 'Other'] },
+  { id: 'washing', name: 'Washing Machine', bn: 'à¦“à¦¯à¦¼à¦¾à¦¶à¦¿à¦‚ à¦®à§‡à¦¶à¦¿à¦¨', icon: RefreshCw, brands: ['Samsung', 'LG', 'Whirlpool', 'Bosch', 'Haier', 'Walton', 'Sharp', 'Other'] },
+  { id: 'laptop', name: 'Laptop / Computer', bn: 'à¦²à§à¦¯à¦¾à¦ªà¦Ÿà¦ª / à¦•à¦®à§à¦ªà¦¿à¦‰à¦Ÿà¦¾à¦°', icon: Laptop, brands: ['Dell', 'HP', 'Lenovo', 'Apple', 'Asus', 'Acer', 'MSI', 'Custom PC', 'Other'] },
+  { id: 'mobile', name: 'Mobile Phone', bn: 'à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦«à§‹à¦¨', icon: Smartphone, brands: ['Samsung', 'Apple iPhone', 'Xiaomi', 'Realme', 'Oppo', 'Vivo', 'Google Pixel', 'Other'] },
+  { id: 'fan', name: 'Fan', bn: 'à¦«à§à¦¯à¦¾à¦¨', icon: Fan, brands: ['BRB', 'Walton', 'Click', 'Super Star', 'Havells', 'Orient', 'Panasonic', 'Other'] },
+  { id: 'pump', name: 'Water Pump', bn: 'à¦“à¦¯à¦¼à¦¾à¦Ÿà¦¾à¦° à¦ªà¦¾à¦®à§à¦ª', icon: Droplets, brands: ['Pedrollo', 'Gazi', 'RFL', 'Crompton', 'KSB', 'Marquis', 'Other'] },
+  { id: 'microwave', name: 'Microwave / Oven', bn: 'à¦®à¦¾à¦‡à¦•à§à¦°à§‹à¦“à¦¯à¦¼à§‡à¦­ / à¦“à¦­à§‡à¦¨', icon: Flame, brands: ['Samsung', 'LG', 'Panasonic', 'Sharp', 'Miyako', 'Walton', 'Philips', 'Other'] },
+  { id: 'ups', name: 'UPS / Inverter', bn: 'à¦‡à¦‰à¦ªà¦¿à¦à¦¸ / à¦‡à¦¨à¦­à¦¾à¦°à§à¦Ÿà¦¾à¦°', icon: Battery, brands: ['APC', 'Rahimafrooz', 'Luminous', 'Microtek', 'Walton', 'Prolink', 'Other'] },
+  { id: 'other', name: 'Other Devices', bn: 'à¦…à¦¨à§à¦¯à¦¾à¦¨à§à¦¯ à¦¡à¦¿à¦­à¦¾à¦‡à¦¸', icon: Cpu, brands: ['Custom / Unlisted'] }
 ];
 
 const SYMPTOM_CHIPS = [
-  { id: 'no_power', en: 'Device does not turn on.', bn: 'ডিভাইস চালু হচ্ছে না।' },
-  { id: 'not_working', en: 'Device turns on but does not work.', bn: 'ডিভাইস চালু হয় কিন্তু কাজ করে না।' },
-  { id: 'noise', en: 'Unusual noise.', bn: 'অস্বাভাবিক শব্দ হচ্ছে।' },
-  { id: 'overheating', en: 'Overheating.', bn: 'অতিরিক্ত গরম হয়ে যাচ্ছে।' },
-  { id: 'leakage', en: 'Water leakage.', bn: 'পানি চুঁইয়ে পড়ছে।' },
-  { id: 'display', en: 'Display problem.', bn: 'ডিসপ্লে বা স্ক্রিনে সমস্যা।' },
-  { id: 'error_code', en: 'Error code.', bn: 'এরর কোড দেখাচ্ছে।' },
-  { id: 'intermittent', en: 'Intermittent operation.', bn: 'মাঝে মাঝে বন্ধ হয়ে যায়।' },
-  { id: 'other', en: 'Other problem.', bn: 'অন্যান্য সমস্যা।' }
+  { id: 'no_power', en: 'Device does not turn on.', bn: 'à¦¡à¦¿à¦­à¦¾à¦‡à¦¸ à¦šà¦¾à¦²à§ à¦¹à¦šà§à¦›à§‡ à¦¨à¦¾à¥¤' },
+  { id: 'not_working', en: 'Device turns on but does not work.', bn: 'à¦¡à¦¿à¦­à¦¾à¦‡à¦¸ à¦šà¦¾à¦²à§ à¦¹à¦¯à¦¼ à¦•à¦¿à¦¨à§à¦¤à§ à¦•à¦¾à¦œ à¦•à¦°à§‡ à¦¨à¦¾à¥¤' },
+  { id: 'noise', en: 'Unusual noise.', bn: 'à¦…à¦¸à§à¦¬à¦¾à¦­à¦¾à¦¬à¦¿à¦• à¦¶à¦¬à§à¦¦ à¦¹à¦šà§à¦›à§‡à¥¤' },
+  { id: 'overheating', en: 'Overheating.', bn: 'à¦…à¦¤à¦¿à¦°à¦¿à¦•à§à¦¤ à¦—à¦°à¦® à¦¹à¦¯à¦¼à§‡ à¦¯à¦¾à¦šà§à¦›à§‡à¥¤' },
+  { id: 'leakage', en: 'Water leakage.', bn: 'à¦ªà¦¾à¦¨à¦¿ à¦šà§à¦à¦‡à¦¯à¦¼à§‡ à¦ªà¦¡à¦¼à¦›à§‡à¥¤' },
+  { id: 'display', en: 'Display problem.', bn: 'à¦¡à¦¿à¦¸à¦ªà§à¦²à§‡ à¦¬à¦¾ à¦¸à§à¦•à§à¦°à¦¿à¦¨à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾à¥¤' },
+  { id: 'error_code', en: 'Error code.', bn: 'à¦à¦°à¦° à¦•à§‹à¦¡ à¦¦à§‡à¦–à¦¾à¦šà§à¦›à§‡à¥¤' },
+  { id: 'intermittent', en: 'Intermittent operation.', bn: 'à¦®à¦¾à¦à§‡ à¦®à¦¾à¦à§‡ à¦¬à¦¨à§à¦§ à¦¹à¦¯à¦¼à§‡ à¦¯à¦¾à¦¯à¦¼à¥¤' },
+  { id: 'other', en: 'Other problem.', bn: 'à¦…à¦¨à§à¦¯à¦¾à¦¨à§à¦¯ à¦¸à¦®à¦¸à§à¦¯à¦¾à¥¤' }
 ];
 
 const FOLLOWUP_QUESTIONS = {
@@ -120,7 +120,7 @@ const ERROR_CODE_DATABASE = [
     code: '4E',
     brand: 'Samsung',
     category: 'Washing Machine',
-    meaning: 'Water Supply Error — The washer did not detect sufficient water entering the drum within the expected time window.',
+    meaning: 'Water Supply Error â€” The washer did not detect sufficient water entering the drum within the expected time window.',
     causes: [
       'Water supply faucet is turned off or water pressure is very low.',
       'Kinked or bent rubber water inlet hose behind the machine.',
@@ -138,7 +138,7 @@ const ERROR_CODE_DATABASE = [
     code: 'CH05',
     brand: 'LG',
     category: 'Air Conditioner',
-    meaning: 'Indoor-to-Outdoor Communication Error — The indoor control unit is not receiving a valid signal from the outdoor inverter unit.',
+    meaning: 'Indoor-to-Outdoor Communication Error â€” The indoor control unit is not receiving a valid signal from the outdoor inverter unit.',
     causes: [
       'Loose, corroded, or damaged communication wire between indoor and outdoor units.',
       'Outdoor unit power supply interruption or tripped breaker.',
@@ -154,7 +154,7 @@ const ERROR_CODE_DATABASE = [
     code: 'U4',
     brand: 'Daikin',
     category: 'Air Conditioner',
-    meaning: 'Transmission Error Between Indoor and Outdoor Units — Interruption on the F1/F2 control signal line.',
+    meaning: 'Transmission Error Between Indoor and Outdoor Units â€” Interruption on the F1/F2 control signal line.',
     causes: [
       'Disconnected or damaged F1/F2 transmission wiring.',
       'Outdoor unit power disconnected.',
@@ -170,7 +170,7 @@ const ERROR_CODE_DATABASE = [
     code: 'E0',
     brand: 'Philips / Midea',
     category: 'Microwave / Oven',
-    meaning: 'Incompatible or Missing Cookware (Induction Cooktop) — No magnetic pan detected over the heating zone.',
+    meaning: 'Incompatible or Missing Cookware (Induction Cooktop) â€” No magnetic pan detected over the heating zone.',
     causes: [
       'Using aluminum, glass, ceramic, or non-magnetic stainless steel cookware.',
       'Pan base diameter is too small or placed off-center.',
@@ -198,7 +198,7 @@ const REPAIR_GUIDES = [
     ],
     safeChecks: [
       'Check temperature controls to make sure Demo/Showroom mode is off.',
-      'Leave at least 2–3 inches of air space behind and beside the fridge.',
+      'Leave at least 2â€“3 inches of air space behind and beside the fridge.',
       'Unplug the fridge and gently vacuum dust from accessible rear or bottom vents.'
     ],
     tools: ['Digital Thermometer', 'Soft Brush / Vacuum', 'Multimeter & Clamp Meter (Technician)'],
@@ -300,7 +300,7 @@ const SAMPLE_INITIAL_REPORT = {
   safeChecks: [
     'Unplug the refrigerator for 10 minutes to let the thermal protector cool and reset, then plug directly into a wall outlet.',
     'Verify the temperature control is not set to Demo/Off mode.',
-    'Ensure at least 2–3 inches of clearance behind the cabinet and gently vacuum visible dust from rear vents.'
+    'Ensure at least 2â€“3 inches of clearance behind the cabinet and gently vacuum visible dust from rear vents.'
   ],
   technicalDetails: {
     toolsAndParts: [
@@ -383,7 +383,7 @@ const validateReportPayload = (data) => {
 
 const generateDemoReport = ({ deviceName, brand, model, age, problemText, errorCode, notes, answers, image }) => {
   const combined = `${problemText} ${notes} ${Object.values(answers || {}).join(' ')}`.toLowerCase();
-  const isDanger = ['smoke', 'spark', 'burning', 'shock', 'gas leak', 'overheating', 'ধোঁয়া', 'স্পার্ক', 'পোড়া', 'শক'].some(
+  const isDanger = ['smoke', 'spark', 'burning', 'shock', 'gas leak', 'overheating', 'à¦§à§‹à¦à¦¯à¦¼à¦¾', 'à¦¸à§à¦ªà¦¾à¦°à§à¦•', 'à¦ªà§‹à¦¡à¦¼à¦¾', 'à¦¶à¦•'].some(
     (w) => combined.includes(w)
   );
 
@@ -394,7 +394,7 @@ const generateDemoReport = ({ deviceName, brand, model, age, problemText, errorC
   if (errorCode) observations.push(`Reported error code: ${errorCode.toUpperCase()}.`);
   if (notes) observations.push(`Additional notes: ${notes.trim()}.`);
   Object.entries(answers || {}).forEach(([q, a]) => {
-    if (a) observations.push(`${q} → ${a}`);
+    if (a) observations.push(`${q} â†’ ${a}`);
   });
   if (image) {
     observations.push('1 photograph attached. Demonstration Mode cannot run live computer vision without an active Gemini API key.');
@@ -739,7 +739,8 @@ export default function App() {
               { id: 'guides', label: t.navGuides },
               { id: 'error-code', label: t.navErrorCode },
               { id: 'history', label: t.navHistory },
-              { id: 'about', label: t.navAbout }
+              { id: 'about', label: t.navAbout },
+              { id: 'technicians', label: t.navTechnicians }
             ].map((item) => (
               <button
                 key={item.id}
@@ -819,7 +820,8 @@ export default function App() {
               { id: 'guides', label: t.navGuides },
               { id: 'error-code', label: t.navErrorCode },
               { id: 'history', label: t.navHistory },
-              { id: 'about', label: t.navAbout }
+              { id: 'about', label: t.navAbout },
+              { id: 'technicians', label: t.navTechnicians }
             ].map((item) => (
               <button
                 key={item.id}
@@ -893,6 +895,10 @@ export default function App() {
 
         {page === 'about' && (
           <AboutFixMateView darkMode={darkMode} onStartDiagnose={() => goToPage('diagnose')} />
+        )}
+
+        {page === 'technicians' && (
+          <TechnicianDirectoryView darkMode={darkMode} lang={lang} />
         )}
       </main>
 
@@ -1050,7 +1056,7 @@ function HomeView({ t, lang, darkMode, onStartDiagnose, onExploreGuides, onSelec
                 type="text"
                 value={deviceFilter}
                 onChange={(e) => setDeviceFilter(e.target.value)}
-                placeholder={lang === 'bn' ? 'ডিভাইস খুঁজুন...' : 'Search device...'}
+                placeholder={lang === 'bn' ? 'à¦¡à¦¿à¦­à¦¾à¦‡à¦¸ à¦–à§à¦à¦œà§à¦¨...' : 'Search device...'}
                 className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
                   darkMode
                     ? 'bg-[#0B1220] border-slate-700 text-white placeholder-slate-500'
@@ -1139,7 +1145,7 @@ function DiagnosisWorkflow({ lang, darkMode, initialDeviceId, onComplete }) {
   // Critical Safety Interception
   const criticalHazard = useMemo(() => {
     const combined = `${problemText} ${notes}`.toLowerCase();
-    return ['smoke', 'spark', 'sparks', 'burning', 'shock', 'gas leak', 'severe overheating', 'ধোঁয়া', 'স্পার্ক', 'পোড়া', 'শক'].some(
+    return ['smoke', 'spark', 'sparks', 'burning', 'shock', 'gas leak', 'severe overheating', 'à¦§à§‹à¦à¦¯à¦¼à¦¾', 'à¦¸à§à¦ªà¦¾à¦°à§à¦•', 'à¦ªà§‹à¦¡à¦¼à¦¾', 'à¦¶à¦•'].some(
       (kw) => combined.includes(kw)
     );
   }, [problemText, notes]);
@@ -1391,7 +1397,7 @@ function DiagnosisWorkflow({ lang, darkMode, initialDeviceId, onComplete }) {
         <div className={cardClass}>
           <h1 className="text-2xl font-bold mb-1">Step 3: What exactly is happening?</h1>
           <p className={`text-sm mb-5 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-            Tap any symptom below or describe the problem in English or বাংলা.
+            Tap any symptom below or describe the problem in English or à¦¬à¦¾à¦‚à¦²à¦¾.
           </p>
 
           <div className="flex flex-wrap gap-2 mb-4">
@@ -1424,7 +1430,7 @@ function DiagnosisWorkflow({ lang, darkMode, initialDeviceId, onComplete }) {
             onChange={(e) => setProblemText(e.target.value)}
             placeholder={
               lang === 'bn'
-                ? 'সমস্যাটি বিস্তারিত লিখুন (যেমন: ফ্রিজ চলছে কিন্তু ঠান্ডা হচ্ছে না)...'
+                ? 'à¦¸à¦®à¦¸à§à¦¯à¦¾à¦Ÿà¦¿ à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦²à¦¿à¦–à§à¦¨ (à¦¯à§‡à¦®à¦¨: à¦«à§à¦°à¦¿à¦œ à¦šà¦²à¦›à§‡ à¦•à¦¿à¦¨à§à¦¤à§ à¦ à¦¾à¦¨à§à¦¡à¦¾ à¦¹à¦šà§à¦›à§‡ à¦¨à¦¾)...'
                 : 'Describe what you see, hear, or notice...'
             }
             className={inputClass}
@@ -1496,7 +1502,7 @@ function DiagnosisWorkflow({ lang, darkMode, initialDeviceId, onComplete }) {
                 <Upload className="w-7 h-7 text-[#22D3EE] mx-auto mb-1.5" />
                 <p className="text-sm font-medium">Click to attach a photo of the display, label, or visible issue</p>
                 <p className={`text-xs mt-1 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                  AI analyzes visible details only—never hidden internal faults.
+                  AI analyzes visible details onlyâ€”never hidden internal faults.
                 </p>
                 <input
                   ref={fileRef}
@@ -1931,7 +1937,7 @@ function SmartRepairGuidesView({ darkMode }) {
 
         <div className={cardClass}>
           <span className="px-3 py-1 rounded-full bg-[#3B82F6]/15 text-[#22D3EE] text-xs font-bold">
-            {selectedGuide.category} • Reference Guide
+            {selectedGuide.category} â€¢ Reference Guide
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold mt-3 mb-5">{selectedGuide.title}</h1>
 
@@ -1959,7 +1965,7 @@ function SmartRepairGuidesView({ darkMode }) {
 
             <div>
               <h3 className="font-bold text-[#22D3EE] mb-1.5">Tools Required</h3>
-              <p className="opacity-90">{selectedGuide.tools.join(' • ')}</p>
+              <p className="opacity-90">{selectedGuide.tools.join(' â€¢ ')}</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30">
@@ -2009,7 +2015,7 @@ function SmartRepairGuidesView({ darkMode }) {
               <span className="text-xs font-bold text-[#22D3EE]">{g.category}</span>
               <h2 className="text-lg font-bold mt-1 mb-2">{g.title}</h2>
               <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                {g.symptoms[0]} • {g.safeChecks.length} safe initial checks
+                {g.symptoms[0]} â€¢ {g.safeChecks.length} safe initial checks
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-slate-700/20 flex items-center justify-between text-xs font-semibold text-[#3B82F6]">
@@ -2127,7 +2133,7 @@ function ErrorCodeExplainerView({ darkMode }) {
         <div className={cardClass}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 className="text-xl font-bold">
-              {match.brand} {match.category} — Code <span className="text-[#22D3EE] font-mono">{match.code}</span>
+              {match.brand} {match.category} â€” Code <span className="text-[#22D3EE] font-mono">{match.code}</span>
             </h2>
             <span className="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold">
               Verified Reference
@@ -2287,7 +2293,7 @@ function AboutFixMateView({ darkMode, onStartDiagnose }) {
             <Globe className="w-6 h-6 text-[#3B82F6] mb-2" />
             <h3 className="font-bold text-sm mb-1">Bilingual Support</h3>
             <p className="text-xs opacity-80">
-              Designed for seamless troubleshooting in both English and বাংলা.
+              Designed for seamless troubleshooting in both English and à¦¬à¦¾à¦‚à¦²à¦¾.
             </p>
           </div>
         </div>
@@ -2305,3 +2311,165 @@ function AboutFixMateView({ darkMode, onStartDiagnose }) {
     </div>
   );
 }
+
+
+
+// ============================================================================
+// 13. TECHNICIAN DIRECTORY
+// ============================================================================
+
+function TechnicianDirectoryView({ darkMode, lang }) {
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('all');
+
+  const isBn = lang === 'bn';
+
+  const technicians = [
+    { id: 1, name: 'Rahim Uddin', initials: 'RU', category: 'Air Conditioning', skill: 'AC Servicing & Repair', area: 'Rajshahi', phone: '01XXX-XXX001' },
+    { id: 2, name: 'Sohan Ahmed', initials: 'SA', category: 'Refrigerator', skill: 'Refrigerator & Freezer Repair', area: 'Rajshahi', phone: '01XXX-XXX002' },
+    { id: 3, name: 'Tanvir Hasan', initials: 'TH', category: 'Television', skill: 'LED & Smart TV Repair', area: 'Rajshahi', phone: '01XXX-XXX003' },
+    { id: 4, name: 'Mehedi Hasan', initials: 'MH', category: 'Mobile Phone', skill: 'Mobile Phone Servicing', area: 'Rajshahi', phone: '01XXX-XXX004' },
+    { id: 5, name: 'Rafiul Islam', initials: 'RI', category: 'Electrical', skill: 'Home Electrical Work', area: 'Rajshahi', phone: '01XXX-XXX005' },
+    { id: 6, name: 'Sadia Akter', initials: 'SA', category: 'Computer', skill: 'Computer & Laptop Repair', area: 'Rajshahi' }
+  ];
+
+  const categories = [
+    { value: 'all', en: 'All Categories', bn: 'সব ক্যাটাগরি' },
+    { value: 'Air Conditioning', en: 'AC Repair', bn: 'এসি মেরামত' },
+    { value: 'Refrigerator', en: 'Refrigerator', bn: 'ফ্রিজ মেরামত' },
+    { value: 'Television', en: 'Television', bn: 'টিভি মেরামত' },
+    { value: 'Mobile Phone', en: 'Mobile Phone', bn: 'মোবাইল সার্ভিসিং' },
+    { value: 'Electrical', en: 'Electrical', bn: 'ইলেকট্রিক্যাল কাজ' },
+    { value: 'Computer', en: 'Computer', bn: 'কম্পিউটার সার্ভিসিং' }
+  ];
+
+  const filteredTechnicians = technicians.filter((person) => {
+    const matchesCategory = category === 'all' || person.category === category;
+    const searchText = search.toLowerCase();
+    const matchesSearch =
+      person.name.toLowerCase().includes(searchText) ||
+      person.skill.toLowerCase().includes(searchText) ||
+      person.category.toLowerCase().includes(searchText);
+
+    return matchesCategory && matchesSearch;
+  });
+
+  const cardClass = `rounded-3xl border backdrop-blur-xl p-5 ${
+    darkMode
+      ? 'bg-[#111C32]/90 border-slate-800'
+      : 'bg-white border-slate-200 shadow-sm'
+  }`;
+
+  return (
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <div className="text-center max-w-2xl mx-auto space-y-3">
+        <span className="text-xs font-bold uppercase tracking-widest text-[#22D3EE]">
+          {isBn ? 'টেকনিশিয়ান ডিরেক্টরি' : 'TECHNICIAN DIRECTORY'}
+        </span>
+
+        <h1 className="text-3xl sm:text-4xl font-extrabold">
+          {isBn ? 'দক্ষ টেকনিশিয়ান খুঁজুন' : 'Find the Right Technician'}
+        </h1>
+
+        <p className={`text-sm sm:text-base ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+          {isBn
+            ? 'আপনার প্রয়োজন অনুযায়ী সার্ভিসিং বিশেষজ্ঞ খুঁজে নিন।'
+            : 'Explore service professionals by name or specialization.'}
+        </p>
+      </div>
+
+      <div className={cardClass}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={isBn ? 'নাম বা কাজের ধরন দিয়ে খুঁজুন...' : 'Search by name or skill...'}
+            className={`w-full px-4 py-3 rounded-xl border outline-none focus:border-cyan-400 ${
+              darkMode
+                ? 'bg-[#0B1220] border-slate-700 text-white placeholder:text-slate-500'
+                : 'bg-slate-50 border-slate-200 text-slate-900'
+            }`}
+          />
+
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className={`w-full px-4 py-3 rounded-xl border outline-none focus:border-cyan-400 ${
+              darkMode
+                ? 'bg-[#0B1220] border-slate-700 text-white'
+                : 'bg-slate-50 border-slate-200 text-slate-900'
+            }`}
+          >
+            {categories.map((item) => (
+              <option key={item.value} value={item.value}>
+                {isBn ? item.bn : item.en}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">
+          {isBn ? 'ডেমো টেকনিশিয়ান' : 'Featured Technicians'}
+        </h2>
+        <span className="text-xs text-[#22D3EE] font-semibold">
+          {filteredTechnicians.length} {isBn ? 'টি প্রোফাইল' : 'Profiles'}
+        </span>
+      </div>
+
+      {filteredTechnicians.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredTechnicians.map((person) => (
+            <article key={person.id} className={`${cardClass} space-y-4`}>
+              <div className="flex items-center gap-3">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white text-lg font-extrabold">
+                  {person.initials}
+                </div>
+
+                <div className="min-w-0">
+                  <h3 className="font-bold text-base">{person.name}</h3>
+                  <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {person.area}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <p className="font-semibold text-sm text-[#22D3EE]">
+                  {person.skill}
+                </p>
+                <p className={`text-xs mt-1 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {person.category}
+                </p>
+                <p className={`text-sm mt-3 font-semibold ${darkMode ? 'text-slate-200' : 'text-slate-700'}`}>
+                  {isBn ? 'মোবাইল (ডেমো):' : 'Mobile (Demo):'} {person.phone}
+                </p>
+              </div>
+
+              <div className={`rounded-xl p-3 text-xs ${
+                darkMode ? 'bg-amber-500/10 text-amber-300' : 'bg-amber-50 text-amber-800'
+              }`}>
+                {isBn
+                  ? 'এটি কাল্পনিক ডেমো প্রোফাইল। যোগাযোগের তথ্য যাচাই করা হয়নি।'
+                  : 'Demo profile only. Contact information is not verified.'}
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className={`${cardClass} text-center py-12`}>
+          <p className="font-semibold">
+            {isBn ? 'কোনো টেকনিশিয়ান পাওয়া যায়নি।' : 'No technicians found.'}
+          </p>
+          <p className="text-sm opacity-60 mt-2">
+            {isBn ? 'অন্য নাম বা ক্যাটাগরি দিয়ে খুঁজুন।' : 'Try another name or category.'}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+
